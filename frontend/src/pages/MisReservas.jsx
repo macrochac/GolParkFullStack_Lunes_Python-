@@ -1,12 +1,25 @@
 import { useEffect, useState } from "react";
 import ListaReservas from "../components/ListaReservas";
-import { listarReservas } from "../services/reservasService";
+import { listarReservas , cancelarReserva } from "../services/reservasService";
 import { mensajeDeError } from "../utils/errores.js";
+
+
 
 export default function MisReservas() {
   const [reservas, setReservas] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
+
+  async function manejarCancelar(id) {
+  try {
+    await cancelarReserva(id);
+    setReservas((reservasActuales) =>
+      reservasActuales.filter((reserva) => reserva.id !== id)
+    );
+    } catch (err) {
+      setError(mensajeDeError(err));
+    }
+  }
 
   useEffect(() => {
     let activo = true;
@@ -59,7 +72,7 @@ export default function MisReservas() {
           {error}
         </p>
       )}
-      <ListaReservas reservas={reservas} />
+      <ListaReservas reservas={reservas} onCancelar={manejarCancelar} />
     </div>
   );
 }
